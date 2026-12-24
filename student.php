@@ -24,3 +24,17 @@ try {
 } catch (InvalidArgumentException $error) {
     echo "Error: " . $error->getMessage() . PHP_EOL;
 }
+function findStudent(array $students, string $number): ?array
+{
+    return $students[$number] ?? null;
+}
+
+foreach (["code-01-2026", "code-99-2026"] as $number) {
+    $student = findStudent($students, $number);
+
+    if ($student === null) {
+        echo "Student not found: " . $number . PHP_EOL;
+    } else {
+        echo "Found: " . $student["name"] . ", " . $student["class"] . PHP_EOL;
+    }
+}
