@@ -38,3 +38,26 @@ foreach (["code-01-2026", "code-99-2026"] as $number) {
         echo "Found: " . $student["name"] . ", " . $student["class"] . PHP_EOL;
     }
 }
+function updateStudent(array $students, string $number, string $class): array
+{
+    if (findStudent($students, $number) === null) {
+        throw new InvalidArgumentException("Student not found.");
+    }
+
+    if (trim($class) == "") {
+        throw new InvalidArgumentException("Class is required.");
+    }
+
+    $students[$number]["class"] = $class;
+
+    return $students;
+}
+
+foreach (["code-01-2026", "code-99-2026"] as $number) {
+    try {
+        $students = updateStudent($students, $number, "SS3");
+        echo "Updated: " . $number . " is now in SS3" . PHP_EOL;
+    } catch (InvalidArgumentException $error) {
+        echo "Error: " . $error->getMessage() . PHP_EOL;
+    }
+}
