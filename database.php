@@ -12,4 +12,3 @@ $db->exec("CREATE TABLE IF NOT EXISTS students (
     class VARCHAR(10) NOT NULL
 )");
 
-echo "Database is ready" . PHP_EOL;
