@@ -10,12 +10,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($number === "" || $name === "" || $class === "") {
         $message = "All fields are required.";
-    } else {
-        $save = $db->prepare(
-            "INSERT INTO students (admission_number, name, class) VALUES (?, ?, ?)"
+       } else {
+        $find = $db->prepare(
+            "SELECT COUNT(*) FROM students WHERE admission_number = ?"
         );
-        $save->execute([$number, $name, $class]);
-        $message = "Student saved.";
+        $find->execute([$number]);
+
+        if ($find->fetchColumn() > 0) {
+            $message = "Admission number already exists.";
+        } else {
+            $save = $db->prepare(
+                "INSERT INTO students (admission_number, name, class) VALUES (?, ?, ?)"
+            );
+            $save->execute([$number, $name, $class]);
+            $message = "Student saved.";
+        }
     }
 }
 ?>
