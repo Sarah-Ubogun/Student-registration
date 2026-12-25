@@ -4,11 +4,19 @@ require "database.php";
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $save = $db->prepare(
-        "INSERT INTO students (admission_number, name, class) VALUES (?, ?, ?)"
-    );
-    $save->execute([$_POST["admission_number"], $_POST["name"], $_POST["class"]]);
-    $message = "Student saved.";
+    $number = trim($_POST["admission_number"]);
+    $name = trim($_POST["name"]);
+    $class = trim($_POST["class"]);
+
+    if ($number === "" || $name === "" || $class === "") {
+        $message = "All fields are required.";
+    } else {
+        $save = $db->prepare(
+            "INSERT INTO students (admission_number, name, class) VALUES (?, ?, ?)"
+        );
+        $save->execute([$number, $name, $class]);
+        $message = "Student saved.";
+    }
 }
 ?>
 <h1>Register a student</h1>
