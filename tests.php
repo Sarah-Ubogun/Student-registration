@@ -25,3 +25,12 @@ check("rejects duplicate number",
 
 check("stores only one student",
     $db->query("SELECT COUNT(*) FROM students")->fetchColumn() == 1);
+
+check("updates a student",
+    updateStudent($db, "T1", "New Name", "SS2") === "Student updated.");
+
+check("rejects blank name on update",
+    updateStudent($db, "T1", "", "SS2") === "All fields are required.");
+
+check("rejects unknown student",
+    updateStudent($db, "T9", "Nobody", "SS1") === "Student not found.");
