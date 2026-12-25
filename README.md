@@ -1,14 +1,16 @@
 # Student Registration Module
 
-Registers, finds and updates students, using PHP.
+Register, view, search and update students using PHP and MySQL.
 
 ## How to run
-    php student.php
+1. Put this folder in C:\xampp\htdocs\student-registration
+2. Start Apache and MySQL in XAMPP
+3. Open http://localhost/student-registration/register.php
+
+## How to test
     php tests.php
 
 ## Assumptions
-- The admission number is typed in and must be unique.
+- The admission number is typed in, unique and cannot be edited.
 - Admission number, name and class are required.
-- Only the class can be updated for now.
-- Records are not saved after the program stops (no database).
-
+- MySQL uses XAMPP's default login (root, no password), for local use only.
