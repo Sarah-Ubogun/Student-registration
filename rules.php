@@ -1,10 +1,13 @@
 <?php
+// Registration rules, used by the web pages and the tests
 
+// Choices allowed in the drop-down lists
 const GENDERS = ["Female", "Male"];
 const DEPARTMENTS = ["Science", "Arts", "Commercial"];
 const FIELDS = ["first_name", "middle_name", "last_name", "gender",
     "date_of_birth", "email", "phone", "department"];
 
+// Removes extra spaces from what the user typed
 function cleanDetails(array $data): array
 {
     $clean = [];
@@ -14,8 +17,10 @@ function cleanDetails(array $data): array
     return $clean;
 }
 
+// Returns an error message, or "" if everything is valid
 function findError(array $d, string $class): string
 {
+    // Middle name is the only optional detail
     foreach ($d as $field => $value) {
         if ($value === "" && $field !== "middle_name") {
             return "All fields except middle name are required.";
@@ -25,22 +30,26 @@ function findError(array $d, string $class): string
     if (!in_array($d["gender"], GENDERS)) return "Choose a valid gender.";
     if (!in_array($d["department"], DEPARTMENTS)) return "Choose a valid department.";
 
+    // The date must be real and in the past
     $date = DateTime::createFromFormat("Y-m-d", $d["date_of_birth"]);
     if (!$date || $date->format("Y-m-d") !== $d["date_of_birth"]
         || $d["date_of_birth"] >= date("Y-m-d")) {
         return "Enter a valid date of birth.";
     }
     if (!filter_var($d["email"], FILTER_VALIDATE_EMAIL)) return "Enter a valid email.";
+    // 10 to 15 digits, with an optional + in front
     if (!preg_match('/^\+?[0-9]{10,15}$/', $d["phone"])) return "Enter a valid phone number.";
 
     return "";
 }
 
+// Joins the names, skipping an empty middle name
 function fullName(array $d): string
 {
     return implode(" ", array_filter([$d["first_name"], $d["middle_name"], $d["last_name"]]));
 }
 
+// Is this registration number already in the table?
 function studentExists(PDO $db, string $number): bool
 {
     $find = $db->prepare("SELECT COUNT(*) FROM students WHERE admission_number = ?");
@@ -48,10 +57,12 @@ function studentExists(PDO $db, string $number): bool
     return $find->fetchColumn() > 0;
 }
 
+// Creates the next number for this year, such as STU-2026-0002
 function nextNumber(PDO $db): string
 {
     $prefix = "STU-" . date("Y") . "-";
 
+    // Find the highest number used so far this year
     $find = $db->prepare(
         "SELECT MAX(CAST(SUBSTRING(admission_number, 10) AS UNSIGNED))
          FROM students WHERE admission_number LIKE ?"
@@ -59,9 +70,11 @@ function nextNumber(PDO $db): string
     $find->execute([$prefix . "%"]);
     $next = (int) $find->fetchColumn() + 1;
 
+    // Pad with zeros to four digits
     return $prefix . str_pad((string) $next, 4, "0", STR_PAD_LEFT);
 }
 
+// Checks the details, then saves a new student
 function registerStudent(PDO $db, array $data, string $class): string
 {
     $class = trim($class);
@@ -71,6 +84,7 @@ function registerStudent(PDO $db, array $data, string $class): string
     if ($error !== "") return $error;
 
     $number = nextNumber($db);
+    // The ? marks keep typed values separate from the database command
     $save = $db->prepare(
         "INSERT INTO students (admission_number, name, class, first_name, middle_name,
          last_name, gender, date_of_birth, email, phone, department)
@@ -81,6 +95,7 @@ function registerStudent(PDO $db, array $data, string $class): string
     return "Student saved. Registration number: " . $number;
 }
 
+// Checks the details, then changes an existing student
 function updateStudent(PDO $db, string $number, array $data, string $class): string
 {
     $class = trim($class);
