@@ -2,11 +2,8 @@
 require "database.php";
 
 $search = trim($_GET["search"] ?? "");
-
 $query = $db->prepare(
-    "SELECT * FROM students
-     WHERE admission_number LIKE ? OR name LIKE ?
-     ORDER BY name"
+    "SELECT * FROM students WHERE admission_number LIKE ? OR name LIKE ? ORDER BY name"
 );
 $query->execute(["%$search%", "%$search%"]);
 $students = $query->fetchAll(PDO::FETCH_ASSOC);
@@ -15,7 +12,7 @@ $students = $query->fetchAll(PDO::FETCH_ASSOC);
 <p><a href="register.php">Register a student</a></p>
 
 <form method="get">
-    <input name="search" placeholder="Name or admission number">
+    <input name="search" placeholder="Name or registration number">
     <button type="submit">Search</button>
 </form>
 
@@ -23,11 +20,17 @@ $students = $query->fetchAll(PDO::FETCH_ASSOC);
     <p>Student not found.</p>
 <?php else: ?>
     <table border="1" cellpadding="6">
-        <tr><th>Admission number</th><th>Name</th><th>Class</th><th>Action</th></tr>
+        <tr><th>Photo</th><th>Number</th><th>Name</th><th>Department</th><th>Class</th><th>Action</th></tr>
         <?php foreach ($students as $student): ?>
             <tr>
+                <td>
+                    <?php if (!empty($student["passport"])): ?>
+                        <img src="uploads/<?php echo htmlspecialchars($student["passport"]); ?>" width="60" alt="Passport">
+                    <?php endif; ?>
+                </td>
                 <td><?php echo htmlspecialchars($student["admission_number"]); ?></td>
                 <td><?php echo htmlspecialchars($student["name"]); ?></td>
+                <td><?php echo htmlspecialchars($student["department"] ?? ""); ?></td>
                 <td><?php echo htmlspecialchars($student["class"]); ?></td>
                 <td><a href="edit.php?number=<?php echo urlencode($student["admission_number"]); ?>">Edit</a></td>
             </tr>
