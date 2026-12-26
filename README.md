@@ -1,6 +1,12 @@
-# Student Registration Module
+# Great Academy Secondary School: Student Registration
 
-Register, view, search and update students using PHP and MySQL.
+Register, search and update students using PHP and MySQL.
+
+## Features
+- First, middle (optional) and last name
+- Gender, date of birth, email, phone, department and class
+- Passport photo upload (JPG or PNG, up to 2 MB)
+- Automatic registration number, such as STU-2026-0001
 
 ## How to run
 1. Put this folder in C:\xampp\htdocs\student-registration
@@ -11,6 +17,7 @@ Register, view, search and update students using PHP and MySQL.
     php tests.php
 
 ## Assumptions
-- The admission number is typed in, unique and cannot be edited.
-- Admission number, name and class are required.
-- MySQL uses XAMPP's default login (root, no password), for local use only.
+- Registration numbers are generated and cannot be edited.
+- All details are required except middle name.
+- A photo is required for new students.
+- For local practice only: there is no login, and MySQL uses XAMPP's default account.

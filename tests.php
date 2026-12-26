@@ -48,3 +48,14 @@ check("updates a student",
     updateStudent($db, $first, $good, "SS2") === "Student updated.");
 check("rejects unknown student",
     updateStudent($db, "X9", $good, "SS1") === "Student not found.");
+
+require "photo.php";
+
+check("requires a photo",
+    photoError(null) === "Choose a passport photograph.");
+check("rejects a photo over 2 MB",
+    photoError(["error" => UPLOAD_ERR_OK, "size" => 3 * 1024 * 1024])
+    === "Upload failed. The photo must be 2 MB or smaller.");
+check("rejects a file that is not a picture",
+    photoError(["error" => UPLOAD_ERR_OK, "size" => 100, "tmp_name" => __FILE__])
+    === "Upload a JPG or PNG photo.");
