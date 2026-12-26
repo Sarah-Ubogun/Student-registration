@@ -19,6 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
+<?php require "header.php"; ?>
 <h1>Register a student</h1>
 <p><?php echo $message; ?></p>
 

@@ -30,6 +30,7 @@ if (!$student) {
 $failed = $message !== "" && $message !== "Student updated.";
 $values = $failed ? $_POST : $student;
 ?>
+<?php require "header.php"; ?>
 <h1>Edit <?php echo htmlspecialchars($number); ?></h1>
 <p><?php echo $message; ?></p>
 

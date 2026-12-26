@@ -8,6 +8,7 @@ $query = $db->prepare(
 $query->execute(["%$search%", "%$search%"]);
 $students = $query->fetchAll(PDO::FETCH_ASSOC);
 ?>
+<?php require "header.php"; ?>
 <h1>Students</h1>
 <p><a href="register.php">Register a student</a></p>
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" width="80" height="88">
+  <path d="M50 4 L94 18 V58 Q94 90 50 106 Q6 90 6 58 V18 Z" fill="#fff8ee" stroke="#e8b872" stroke-width="6"/>
+  <polygon points="50,17 53,26 62,26 55,31 58,40 50,35 42,40 45,31 38,26 47,26" fill="#e8b872"/>
+  <path d="M22 48 Q37 42 50 51 Q63 42 78 48 V69 Q63 63 50 72 Q37 63 22 69 Z" fill="#8c3f4d"/>
+  <line x1="50" y1="51" x2="50" y2="72" stroke="#fff8ee" stroke-width="2"/>
+  <text x="50" y="91" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="bold" fill="#5c222e">GA</text>
+</svg>
