@@ -27,19 +27,24 @@ function with(array $good, string $field, string $value): array
     return $good;
 }
 
-check("saves without a middle name",
-    registerStudent($db, "T1", $good, "SS1") === "Student saved.");
+$year = date("Y");
+$first = "STU-$year-0001";
+
+check("creates the first number",
+    registerStudent($db, $good, "SS1") === "Student saved. Registration number: $first");
+check("gives the next student a new number",
+    registerStudent($db, $good, "SS1") === "Student saved. Registration number: STU-$year-0002");
 check("rejects blank first name",
-    registerStudent($db, "T2", with($good, "first_name", " "), "SS1") !== "Student saved.");
+    registerStudent($db, with($good, "first_name", " "), "SS1") === "All fields except middle name are required.");
 check("rejects bad email",
-    registerStudent($db, "T3", with($good, "email", "abc"), "SS1") === "Enter a valid email.");
+    registerStudent($db, with($good, "email", "abc"), "SS1") === "Enter a valid email.");
 check("rejects bad phone",
-    registerStudent($db, "T4", with($good, "phone", "12ab"), "SS1") === "Enter a valid phone number.");
+    registerStudent($db, with($good, "phone", "12ab"), "SS1") === "Enter a valid phone number.");
 check("rejects future birth date",
-    registerStudent($db, "T5", with($good, "date_of_birth", "2999-01-01"), "SS1") === "Enter a valid date of birth.");
-check("rejects duplicate number",
-    registerStudent($db, "T1", $good, "SS1") === "Admission number already exists.");
+    registerStudent($db, with($good, "date_of_birth", "2999-01-01"), "SS1") === "Enter a valid date of birth.");
+check("stores only the two good students",
+    $db->query("SELECT COUNT(*) FROM students")->fetchColumn() == 2);
 check("updates a student",
-    updateStudent($db, "T1", $good, "SS2") === "Student updated.");
+    updateStudent($db, $first, $good, "SS2") === "Student updated.");
 check("rejects unknown student",
-    updateStudent($db, "T9", $good, "SS1") === "Student not found.");
+    updateStudent($db, "X9", $good, "SS1") === "Student not found.");

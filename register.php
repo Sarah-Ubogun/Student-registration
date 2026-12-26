@@ -6,8 +6,8 @@ $message = "";
 $values = $_POST;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $message = registerStudent($db, $_POST["admission_number"], $_POST, $_POST["class"]);
-    if ($message === "Student saved.") {
+    $message = registerStudent($db, $_POST, $_POST["class"]);
+    if (str_starts_with($message, "Student saved.")) {
         $values = [];
     }
 }
@@ -16,8 +16,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <p><?php echo $message; ?></p>
 
 <form method="post">
-    <p>Admission number: <input name="admission_number" maxlength="30"
-        value="<?php echo htmlspecialchars($values["admission_number"] ?? ""); ?>"></p>
     <?php require "form_fields.php"; ?>
     <button type="submit">Register</button>
 </form>

@@ -48,17 +48,29 @@ function studentExists(PDO $db, string $number): bool
     return $find->fetchColumn() > 0;
 }
 
-function registerStudent(PDO $db, string $number, array $data, string $class): string
+function nextNumber(PDO $db): string
 {
-    $number = trim($number);
+    $prefix = "STU-" . date("Y") . "-";
+
+    $find = $db->prepare(
+        "SELECT MAX(CAST(SUBSTRING(admission_number, 10) AS UNSIGNED))
+         FROM students WHERE admission_number LIKE ?"
+    );
+    $find->execute([$prefix . "%"]);
+    $next = (int) $find->fetchColumn() + 1;
+
+    return $prefix . str_pad((string) $next, 4, "0", STR_PAD_LEFT);
+}
+
+function registerStudent(PDO $db, array $data, string $class): string
+{
     $class = trim($class);
     $d = cleanDetails($data);
 
-    if ($number === "") return "Admission number is required.";
     $error = findError($d, $class);
     if ($error !== "") return $error;
-    if (studentExists($db, $number)) return "Admission number already exists.";
 
+    $number = nextNumber($db);
     $save = $db->prepare(
         "INSERT INTO students (admission_number, name, class, first_name, middle_name,
          last_name, gender, date_of_birth, email, phone, department)
@@ -66,7 +78,7 @@ function registerStudent(PDO $db, string $number, array $data, string $class): s
     );
     $save->execute(array_merge([$number, fullName($d), $class], array_values($d)));
 
-    return "Student saved.";
+    return "Student saved. Registration number: " . $number;
 }
 
 function updateStudent(PDO $db, string $number, array $data, string $class): string
