@@ -1,13 +1,22 @@
 <?php
 
-function registerStudent(PDO $db, string $number, string $name, string $class): string
+function cleanNames(array $data): array
+{
+    return [
+        trim($data["first_name"] ?? ""),
+        trim($data["middle_name"] ?? ""),
+        trim($data["last_name"] ?? ""),
+    ];
+}
+
+function registerStudent(PDO $db, string $number, array $data, string $class): string
 {
     $number = trim($number);
-    $name = trim($name);
     $class = trim($class);
+    [$first, $middle, $last] = cleanNames($data);
 
-    if ($number === "" || $name === "" || $class === "") {
-        return "All fields are required.";
+    if ($number === "" || $first === "" || $last === "" || $class === "") {
+        return "All fields except middle name are required.";
     }
 
     $find = $db->prepare("SELECT COUNT(*) FROM students WHERE admission_number = ?");
@@ -17,21 +26,23 @@ function registerStudent(PDO $db, string $number, string $name, string $class): 
         return "Admission number already exists.";
     }
 
+    $name = implode(" ", array_filter([$first, $middle, $last]));
     $save = $db->prepare(
-        "INSERT INTO students (admission_number, name, class) VALUES (?, ?, ?)"
+        "INSERT INTO students (admission_number, name, first_name, middle_name, last_name, class)
+         VALUES (?, ?, ?, ?, ?, ?)"
     );
-    $save->execute([$number, $name, $class]);
+    $save->execute([$number, $name, $first, $middle, $last, $class]);
 
     return "Student saved.";
 }
 
-function updateStudent(PDO $db, string $number, string $name, string $class): string
+function updateStudent(PDO $db, string $number, array $data, string $class): string
 {
-    $name = trim($name);
     $class = trim($class);
+    [$first, $middle, $last] = cleanNames($data);
 
-    if ($name === "" || $class === "") {
-        return "All fields are required.";
+    if ($first === "" || $last === "" || $class === "") {
+        return "All fields except middle name are required.";
     }
 
     $find = $db->prepare("SELECT COUNT(*) FROM students WHERE admission_number = ?");
@@ -41,8 +52,12 @@ function updateStudent(PDO $db, string $number, string $name, string $class): st
         return "Student not found.";
     }
 
-    $update = $db->prepare("UPDATE students SET name = ?, class = ? WHERE admission_number = ?");
-    $update->execute([$name, $class, $number]);
+    $name = implode(" ", array_filter([$first, $middle, $last]));
+    $update = $db->prepare(
+        "UPDATE students SET name = ?, first_name = ?, middle_name = ?, last_name = ?, class = ?
+         WHERE admission_number = ?"
+    );
+    $update->execute([$name, $first, $middle, $last, $class, $number]);
 
     return "Student updated.";
 }
