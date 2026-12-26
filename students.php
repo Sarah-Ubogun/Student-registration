@@ -1,7 +1,9 @@
 <?php
+// Page for viewing and searching students
 require "database.php";
 
 $search = trim($_GET["search"] ?? "");
+// An empty search matches everyone
 $query = $db->prepare(
     "SELECT * FROM students WHERE admission_number LIKE ? OR name LIKE ? ORDER BY name"
 );
@@ -22,6 +24,7 @@ $students = $query->fetchAll(PDO::FETCH_ASSOC);
 <?php else: ?>
     <table border="1" cellpadding="6">
         <tr><th>Photo</th><th>Number</th><th>Name</th><th>Department</th><th>Class</th><th>Action</th></tr>
+        <!-- One row for each student -->
         <?php foreach ($students as $student): ?>
             <tr>
                 <td>

@@ -1,20 +1,23 @@
 <?php
+// Page for registering a new student
 require "database.php";
 require "rules.php";
 require "photo.php";
 
 $message = "";
-$values = $_POST;
+$values = $_POST; // keeps what was typed if there is an error
 
+// Runs only after the Register button is clicked
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $message = photoError($_FILES["passport"] ?? null);
 
     if ($message === "") {
         $message = registerStudent($db, $_POST, $_POST["class"]);
         if (str_starts_with($message, "Student saved.")) {
+            // The number is the last word of the message
             $number = substr($message, strrpos($message, " ") + 1);
             savePhoto($db, $number, $_FILES["passport"]);
-            $values = [];
+            $values = []; // clear the form
         }
     }
 }
@@ -23,6 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <h1>Register a student</h1>
 <p><?php echo $message; ?></p>
 
+<!-- enctype allows the form to send a photo -->
 <form method="post" enctype="multipart/form-data">
     <?php require "form_fields.php"; ?>
     <p>Passport photo: <input type="file" name="passport" accept="image/jpeg,image/png"></p>

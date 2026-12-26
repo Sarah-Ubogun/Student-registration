@@ -1,12 +1,14 @@
 <?php
+// Page for changing a student's details
 require "database.php";
 require "rules.php";
 require "photo.php";
 
-$number = $_GET["number"] ?? "";
+$number = $_GET["number"] ?? ""; // taken from the page address
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // A new photo is optional when editing
     $file = $_FILES["passport"] ?? null;
     $hasPhoto = $file && $file["error"] !== UPLOAD_ERR_NO_FILE;
     $message = $hasPhoto ? photoError($file) : "";
@@ -19,6 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
+// Load the student to fill the form
 $find = $db->prepare("SELECT * FROM students WHERE admission_number = ?");
 $find->execute([$number]);
 $student = $find->fetch(PDO::FETCH_ASSOC);
@@ -27,6 +30,7 @@ if (!$student) {
     exit("Student not found.");
 }
 
+// After an error, keep what the user typed
 $failed = $message !== "" && $message !== "Student updated.";
 $values = $failed ? $_POST : $student;
 ?>
