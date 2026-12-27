@@ -8,7 +8,7 @@
     <img src="logo.svg" alt="Great Academy logo" width="80">
     <div>
         <strong>Great Academy Secondary School</strong>
+                <em>Your journey to greatness starts here</em>
         <span class="subheading">Student Registration</span>
-        <em>Your journey to greatness starts here</em>
     </div>
 </header>
