@@ -83,7 +83,15 @@ function registerStudent(PDO $db, array $data, string $class): string
     $error = findError($d, $class);
     if ($error !== "") return $error;
 
-    $number = nextNumber($db);
+        // Use the typed number, or generate one if the box is blank
+    $number = trim($data["admission_number"] ?? "");
+    if ($number === "") {
+        $number = nextNumber($db);
+    } elseif (!preg_match('/^[A-Za-z0-9-]{3,30}$/', $number)) {
+        return "Use 3 to 30 letters, numbers or hyphens for the admission number.";
+    } elseif (studentExists($db, $number)) {
+        return "Admission number already exists.";
+    }
     // The ? marks keep typed values separate from the database command
     $save = $db->prepare(
         "INSERT INTO students (admission_number, name, class, first_name, middle_name,

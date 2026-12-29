@@ -73,3 +73,9 @@ check("blocks a duplicate number", $blocked);
 // Read the student back to confirm the update was saved
 $savedClass = $db->query("SELECT class FROM students WHERE admission_number = '$first'")->fetchColumn();
 check("retrieves the updated class", $savedClass === "SS2");
+
+$typed = with($good, "admission_number", "GA-001");
+check("saves a typed admission number",
+    registerStudent($db, $typed, "SS1") === "Student saved. Registration number: GA-001");
+check("rejects a typed duplicate",
+    registerStudent($db, $typed, "SS1") === "Admission number already exists.");

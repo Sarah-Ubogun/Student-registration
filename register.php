@@ -27,6 +27,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!-- enctype allows the form to send a photo -->
 <form method="post" enctype="multipart/form-data">
+    <p>Admission number (leave blank to generate): <input name="admission_number" maxlength="30"
+        value="<?php echo htmlspecialchars($values["admission_number"] ?? ""); ?>"></p>
     <?php require "form_fields.php"; ?>
     <p>Passport photo: <input type="file" name="passport" accept="image/jpeg,image/png"></p>
     <button type="submit">Register</button>
