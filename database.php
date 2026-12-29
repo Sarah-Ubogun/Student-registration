@@ -1,5 +1,6 @@
 <?php
 
+try {
 $db = new PDO("mysql:host=localhost", "root", "");
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
@@ -23,3 +24,7 @@ $db->exec("ALTER TABLE students
     ADD COLUMN IF NOT EXISTS department VARCHAR(50),
     ADD COLUMN IF NOT EXISTS passport VARCHAR(255)
 ");
+} catch (PDOException $error) {
+    error_log($error->getMessage()); // details go to the log, not the user
+    exit("Database problem. Check that MySQL is running in XAMPP.");
+}

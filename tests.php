@@ -59,3 +59,17 @@ check("rejects a photo over 2 MB",
 check("rejects a file that is not a picture",
     photoError(["error" => UPLOAD_ERR_OK, "size" => 100, "tmp_name" => __FILE__])
     === "Upload a JPG or PNG photo.");
+
+// The database must refuse a number that is already used
+try {
+    $db->prepare("INSERT INTO students (admission_number, name, class) VALUES (?, ?, ?)")
+       ->execute([$first, "Copy", "SS1"]);
+    $blocked = false;
+} catch (PDOException $error) {
+    $blocked = true;
+}
+check("blocks a duplicate number", $blocked);
+
+// Read the student back to confirm the update was saved
+$savedClass = $db->query("SELECT class FROM students WHERE admission_number = '$first'")->fetchColumn();
+check("retrieves the updated class", $savedClass === "SS2");
