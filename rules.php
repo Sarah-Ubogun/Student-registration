@@ -83,6 +83,16 @@ function registerStudent(PDO $db, array $data, string $class): string
     $error = findError($d, $class);
     if ($error !== "") return $error;
 
+    // Stop the same person being registered twice
+    $same = $db->prepare(
+        "SELECT admission_number FROM students
+         WHERE first_name = ? AND last_name = ? AND date_of_birth = ?"
+    );
+    $same->execute([$d["first_name"], $d["last_name"], $d["date_of_birth"]]);
+    $old = $same->fetchColumn();
+    if ($old !== false) {
+        return "This student is already registered with number " . $old . ".";
+    }
         // Use the typed number, or generate one if the box is blank
     $number = trim($data["admission_number"] ?? "");
     if ($number === "") {
