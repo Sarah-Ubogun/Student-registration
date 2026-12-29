@@ -21,3 +21,4 @@ Register, search and update students using PHP and MySQL.
 - All details are required except middle name.
 - A photo is required for new students.
 - For local practice only: there is no login, and MySQL uses XAMPP's default account.
+- The generated registration number is used as the admission number.ssss
